@@ -1,14 +1,40 @@
 import { Routes } from '@angular/router';
+import { inicioGuard, rolGuard } from './core/guards';
 import { EvaluacionImcComponent } from './pages/evaluacion-imc/evaluacion-imc.component';
 import { EvaluacionSaltoComponent } from './pages/evaluacion-salto/evaluacion-salto.component';
-import { TrabajadorRegistroComponent } from './pages/trabajador-registro/trabajador-registro.component';
 import { HistorialComponent } from './pages/historial/historial.component';
+import { LoginComponent } from './pages/login/login.component';
+import { TrabajadorRegistroComponent } from './pages/trabajador-registro/trabajador-registro.component';
+import { EvolucionComponent } from './pages/evolucion/evolucion.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'trabajadores', pathMatch: 'full' },
-  { path: 'trabajadores', component: TrabajadorRegistroComponent },
-  { path: 'evaluacion-imc', component: EvaluacionImcComponent },
-  { path: 'evaluacion-salto', component: EvaluacionSaltoComponent },
-  { path: 'historial', component: HistorialComponent },
-  { path: '**', redirectTo: 'trabajadores' }
+  { path: 'login', component: LoginComponent },
+  { path: '', pathMatch: 'full', canActivate: [inicioGuard], children: [] },
+  {
+    path: 'trabajadores',
+    component: TrabajadorRegistroComponent,
+    canActivate: [rolGuard('EVALUADOR', 'ADMIN')]
+  },
+  {
+    path: 'evaluacion-imc',
+    component: EvaluacionImcComponent,
+    canActivate: [rolGuard('EVALUADOR', 'ADMIN')]
+  },
+  {
+    path: 'evaluacion-salto',
+    component: EvaluacionSaltoComponent,
+    canActivate: [rolGuard('EVALUADOR', 'ADMIN')]
+  },
+  {
+    path: 'historial',
+    component: HistorialComponent,
+    canActivate: [rolGuard('EVALUADOR', 'MEDICO', 'ADMIN')]
+  },
+
+  {
+    path: 'evolucion',
+    component: EvolucionComponent,
+    canActivate: [rolGuard('MEDICO', 'ADMIN')]
+  },
+  { path: '**', redirectTo: '' }
 ];

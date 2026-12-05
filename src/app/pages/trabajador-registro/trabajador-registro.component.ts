@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError, TrabajadorResponse } from '../../core/models/trabajador.model';
 import { TrabajadorService } from '../../core/services/trabajador.service';
@@ -12,7 +12,7 @@ type Campo = 'nombres' | 'apellidos' | 'dni' | 'correo' | 'empresa';
   imports: [ReactiveFormsModule, DatePipe],
   template: `
     <section class="card">
-      <h1>Registrar trabajador</h1>
+      <h1>{{ editandoId() === null ? 'Registrar trabajador' : 'Modificar trabajador' }}</h1>
 
       @if (mensajeOk()) {
         <div class="alert ok">{{ mensajeOk() }}</div>
@@ -51,35 +51,50 @@ type Campo = 'nombres' | 'apellidos' | 'dni' | 'correo' | 'empresa';
 
         <div class="acciones">
           <button type="submit" [disabled]="enviando()">
-            {{ enviando() ? 'Guardando...' : 'Registrar' }}
+            @if (enviando()) { Guardando... }
+            @else if (editandoId() === null) { Registrar }
+            @else { Guardar cambios }
           </button>
-          <button type="button" class="secundario" (click)="limpiar()">Limpiar</button>
+          @if (editandoId() === null) {
+            <button type="button" class="secundario" (click)="limpiar()">Limpiar</button>
+          } @else {
+            <button type="button" class="secundario" (click)="cancelarEdicion()">Cancelar edicion</button>
+          }
         </div>
       </form>
     </section>
 
     <section class="card">
-      <h2>Trabajadores registrados ({{ trabajadores().length }})</h2>
+      <h2>Trabajadores registrados ({{ visibles().length }})</h2>
+
+      <div class="grid" style="margin-bottom: 16px">
+        <label>Buscar por DNI
+          <input #q maxlength="8" inputmode="numeric" placeholder="Escribe un DNI"
+                 (input)="busqueda.set(q.value)" />
+        </label>
+      </div>
+
       <div class="tabla-scroll">
         <table>
           <thead>
             <tr>
-              <th>Nombres</th><th>Apellidos</th><th>DNI</th>
-              <th>Correo</th><th>Empresa</th><th>Registro</th>
+              <th>Nombres</th><th>Apellidos</th><th>DNI</th><th>Correo</th>
+              <th>Empresa</th><th>Registro</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            @for (t of trabajadores(); track t.id) {
-              <tr>
+            @for (t of visibles(); track t.id) {
+              <tr [class.fila-edicion]="t.id === editandoId()">
                 <td>{{ t.nombres }}</td>
                 <td>{{ t.apellidos }}</td>
                 <td>{{ t.dni }}</td>
                 <td>{{ t.correo }}</td>
                 <td>{{ t.empresa }}</td>
                 <td>{{ t.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td><button type="button" class="sm" (click)="editar(t)">Editar</button></td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="vacio">No hay trabajadores registrados</td></tr>
+              <tr><td colspan="7" class="vacio">No se encontraron trabajadores</td></tr>
             }
           </tbody>
         </table>
@@ -100,6 +115,13 @@ export class TrabajadorRegistroComponent implements OnInit {
   });
 
   readonly trabajadores = signal<TrabajadorResponse[]>([]);
+  readonly busqueda = signal('');
+  readonly visibles = computed(() => {
+    const q = this.busqueda().trim();
+    return q ? this.trabajadores().filter((t) => t.dni.includes(q)) : this.trabajadores();
+  });
+
+  readonly editandoId = signal<number | null>(null);
   readonly enviando = signal(false);
   readonly mensajeOk = signal<string | null>(null);
   readonly errorGlobal = signal<string | null>(null);
@@ -109,6 +131,25 @@ export class TrabajadorRegistroComponent implements OnInit {
     this.cargar();
   }
 
+  editar(t: TrabajadorResponse): void {
+    this.limpiarMensajes();
+    this.editandoId.set(t.id);
+    this.form.setValue({
+      nombres: t.nombres,
+      apellidos: t.apellidos,
+      dni: t.dni,
+      correo: t.correo,
+      empresa: t.empresa
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelarEdicion(): void {
+    this.editandoId.set(null);
+    this.form.reset();
+    this.limpiarMensajes();
+  }
+
   guardar(): void {
     this.limpiarMensajes();
     if (this.form.invalid) {
@@ -116,11 +157,24 @@ export class TrabajadorRegistroComponent implements OnInit {
       return;
     }
 
+    const id = this.editandoId();
+    if (id !== null && !confirm('Guardar los cambios de este trabajador?')) {
+      return;
+    }
+
+    const valor = this.form.getRawValue();
+    const peticion = id === null ? this.service.registrar(valor) : this.service.modificar(id, valor);
+
     this.enviando.set(true);
-    this.service.registrar(this.form.getRawValue()).subscribe({
+    peticion.subscribe({
       next: (t) => {
         this.enviando.set(false);
-        this.mensajeOk.set(`Trabajador registrado: ${t.nombres} ${t.apellidos} (DNI ${t.dni})`);
+        this.mensajeOk.set(
+          id === null
+            ? `Trabajador registrado: ${t.nombres} ${t.apellidos} (DNI ${t.dni})`
+            : `Trabajador actualizado: ${t.nombres} ${t.apellidos} (DNI ${t.dni})`
+        );
+        this.editandoId.set(null);
         this.form.reset();
         this.cargar();
       },

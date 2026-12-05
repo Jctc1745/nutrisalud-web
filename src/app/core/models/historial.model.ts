@@ -17,6 +17,7 @@ export interface HistorialItem {
 
 export interface HistorialFiltros {
   dni?: string;
+  empresa?: string;
   tipo?: TipoEvaluacion | '';
   desde?: string;
   hasta?: string;

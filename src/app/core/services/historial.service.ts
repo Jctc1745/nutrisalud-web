@@ -12,6 +12,7 @@ export class HistorialService {
   consultar(filtros: HistorialFiltros): Observable<HistorialItem[]> {
     let params = new HttpParams();
     if (filtros.dni?.trim()) params = params.set('dni', filtros.dni.trim());
+    if (filtros.empresa?.trim()) params = params.set('empresa', filtros.empresa.trim());
     if (filtros.tipo) params = params.set('tipo', filtros.tipo);
     if (filtros.desde) params = params.set('desde', filtros.desde);
     if (filtros.hasta) params = params.set('hasta', filtros.hasta);

@@ -20,4 +20,12 @@ export class TrabajadorService {
   buscarPorDni(dni: string): Observable<TrabajadorResponse> {
     return this.http.get<TrabajadorResponse>(`${this.url}/dni/${dni}`);
   }
+
+  modificar(id: number, body: TrabajadorRequest): Observable<TrabajadorResponse> {
+    return this.http.put<TrabajadorResponse>(`${this.url}/${id}`, body);
+  }
+
+  empresas(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.url}/empresas`);
+  }
 }

@@ -1,12 +1,23 @@
-<header class="topbar">
-  <span class="brand">NutriSalud</span>
+@if (auth.autenticado()) {
+  <header class="topbar">
+    <span class="brand">NutriSalud</span>
     <nav>
-    <a routerLink="/trabajadores" routerLinkActive="activo">Trabajadores</a>
-    <a routerLink="/evaluacion-imc" routerLinkActive="activo">IMC</a>
-    <a routerLink="/evaluacion-salto" routerLinkActive="activo">Salto vertical</a>
-    <a routerLink="/historial" routerLinkActive="activo">Historial</a>
-  </nav>
-</header>
+      @if (auth.tieneRol('EVALUADOR', 'ADMIN')) {
+        <a routerLink="/trabajadores" routerLinkActive="activo">Trabajadores</a>
+        <a routerLink="/evaluacion-imc" routerLinkActive="activo">IMC</a>
+        <a routerLink="/evaluacion-salto" routerLinkActive="activo">Salto vertical</a>
+      }
+      <a routerLink="/historial" routerLinkActive="activo">Historial</a>
+       @if (auth.tieneRol('MEDICO', 'ADMIN')) {
+        <a routerLink="/evolucion" routerLinkActive="activo">Evolucion</a>
+      }
+    </nav>
+    <div class="usuario">
+      <span>{{ auth.nombre() }} · {{ auth.rol() }}</span>
+      <button type="button" class="secundario" (click)="logout()">Cerrar sesion</button>
+    </div>
+  </header>
+}
 
 <main class="contenedor">
   <router-outlet />

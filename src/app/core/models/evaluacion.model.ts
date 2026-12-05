@@ -35,3 +35,14 @@ export interface SaltoResponse {
   indicadorRendimientoW: number;
   fechaEvaluacion: string;
 }
+
+export interface ImcCorreccionRequest {
+  pesoKg: number;
+  tallaM: number;
+}
+
+export interface SaltoCorreccionRequest {
+  pesoKg: number;
+  alcancePieCm: number;
+  alcanceSaltoCm: number;
+}
