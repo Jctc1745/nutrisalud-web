@@ -156,6 +156,8 @@ import { Observable } from 'rxjs';
                   <td>
                     <div class="acciones-fila">
                       <button type="button" class="sm" (click)="corregir(i)">Corregir</button>
+                                            <button type="button" class="sm" [disabled]="reenviando()"
+                              (click)="reenviar(i)">Reenviar correo</button>
                       <button type="button" class="sm peligro" (click)="anular(i)">Anular</button>
                     </div>
                   </td>
@@ -213,6 +215,7 @@ export class HistorialComponent implements OnInit {
   readonly mensajeOk = signal<string | null>(null);
   readonly errorGlobal = signal<string | null>(null);
   readonly puedeEditar = computed(() => this.auth.tieneRol('EVALUADOR', 'ADMIN'));
+  readonly reenviando = signal(false);
 
   ngOnInit(): void {
     this.trabajadores.empresas().subscribe({
@@ -326,6 +329,38 @@ export class HistorialComponent implements OnInit {
         this.buscar();
       },
       error: (e: HttpErrorResponse) => this.errorGlobal.set(this.mensajeDetallado(e))
+    });
+  }
+
+    reenviar(item: HistorialItem): void {
+    this.mensajeOk.set(null);
+    this.errorGlobal.set(null);
+    if (!confirm(`Reenviar el resultado de ${item.trabajador} a su correo registrado?`)) {
+      return;
+    }
+
+    const peticion = item.tipo === 'IMC'
+      ? this.evaluaciones.reenviarImc(item.evaluacionId)
+      : this.evaluaciones.reenviarSalto(item.evaluacionId);
+
+    this.reenviando.set(true);
+    peticion.subscribe({
+      next: (n) => {
+        this.reenviando.set(false);
+        if (n.estado === 'ENVIADO') {
+          this.mensajeOk.set(`Resultado reenviado a ${n.destinatario}.`);
+        } else {
+          this.errorGlobal.set(
+            `No se pudo enviar el correo a ${n.destinatario}. El intento quedo registrado como fallido.`
+          );
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      error: (e: HttpErrorResponse) => {
+        this.reenviando.set(false);
+        this.errorGlobal.set(this.mensajeDetallado(e));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
   }
 

@@ -13,6 +13,7 @@ export class AuthService {
 
   readonly autenticado = computed(() => this._sesion() !== null);
   readonly rol = computed(() => this._sesion()?.rol ?? null);
+  readonly username = computed(() => this._sesion()?.username ?? '');
   readonly nombre = computed(() => this._sesion()?.nombre ?? '');
 
   login(body: LoginRequest): Observable<LoginResponse> {

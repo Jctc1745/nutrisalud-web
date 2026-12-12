@@ -6,6 +6,7 @@ import {
   ImcCorreccionRequest,
   ImcRequest,
   ImcResponse,
+  NotificacionResponse,
   SaltoCorreccionRequest,
   SaltoRequest,
   SaltoResponse
@@ -38,5 +39,13 @@ export class EvaluacionService {
 
   anularSalto(id: number): Observable<void> {
     return this.http.post<void>(`${this.url}/salto/${id}/anular`, {});
+  }
+
+  reenviarImc(id: number): Observable<NotificacionResponse> {
+    return this.http.post<NotificacionResponse>(`${this.url}/imc/${id}/reenviar`, {});
+  }
+
+  reenviarSalto(id: number): Observable<NotificacionResponse> {
+    return this.http.post<NotificacionResponse>(`${this.url}/salto/${id}/reenviar`, {});
   }
 }

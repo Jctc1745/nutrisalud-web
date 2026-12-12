@@ -75,3 +75,6 @@ button.sm { padding: 4px 10px; font-size: 12px; }
 button.peligro { background: #a3190f; color: #fff; }
 button.peligro:hover { background: #7d130b; color: #fff; }
 .acciones-fila { display: flex; gap: 6px; }
+
+.fila-riesgo { background: #f6dcd8; }
+.tag.riesgo { background: #a3190f; color: #fff; border-color: #a3190f; }

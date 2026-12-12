@@ -6,6 +6,8 @@ import { HistorialComponent } from './pages/historial/historial.component';
 import { LoginComponent } from './pages/login/login.component';
 import { TrabajadorRegistroComponent } from './pages/trabajador-registro/trabajador-registro.component';
 import { EvolucionComponent } from './pages/evolucion/evolucion.component';
+import { UsuariosComponent } from './pages/usuarios/usuarios.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -34,6 +36,16 @@ export const routes: Routes = [
   {
     path: 'evolucion',
     component: EvolucionComponent,
+    canActivate: [rolGuard('MEDICO', 'ADMIN')]
+  },
+  {
+    path: 'usuarios',
+    component: UsuariosComponent,
+    canActivate: [rolGuard('ADMIN')]
+  },
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
     canActivate: [rolGuard('MEDICO', 'ADMIN')]
   },
   { path: '**', redirectTo: '' }

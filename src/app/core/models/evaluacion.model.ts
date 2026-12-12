@@ -46,3 +46,10 @@ export interface SaltoCorreccionRequest {
   alcancePieCm: number;
   alcanceSaltoCm: number;
 }
+
+export interface NotificacionResponse {
+  estado: 'ENVIADO' | 'FALLIDO';
+  destinatario: string;
+  fechaEnvio: string;
+  mensajeError: string | null;
+}
